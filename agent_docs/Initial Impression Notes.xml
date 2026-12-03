@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <paper-list last-updated="2026-12-02">
 <paper-entry>
+<title>[Paper Note] How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches, Aakash Goel+, arXiv'26, 2026.11</title>
+<original-paper-blog-link>https://arxiv.org/abs/2611.34875</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7264</repo-issue-link>
+<tags>Analysis, NLP, LanguageModel, AIAgents, SoftwareEngineering, Initial Impression Notes</tags>
+<repo-issue-date>2026-12-02</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2611.34875
+# Authors
+  - Aakash Goel
+  - Benjamin Steenhoek
+  - Yu Hu
+# Abstract
+  - Agent patches are larger than developers', which is widely read as over-editing. But patch size does not say whether the extra edits are needed, what they are, or where they come from. We introduce Delta Residue Attribution (DRA), which replays agent trajectories, traces every block (unit) of the final patch to the step that wrote it, reverts each unit, and reruns the task tests to decide whether the unit is needed. We apply DRA to 7,660 resolved GitHub Copilot CLI trajectories from 18 frontier models on SWE-bench Verified (6,728) and DeepSWE (932), and grade developer patches using the same method. Agent patches do change more lines than developers'; on SWE-bench Verified the majority of extra edits add tests (61%) and documentation (13%) while on DeepSWE, most extra edits are code (58%). On both benchmarks, agents' code is on average at least as necessary as developers' (mean $NP_{code}$ 0.887 vs. 0.864 on SWE-bench Verified, where 11 of 18 models leave less unneeded code than developers, and 0.797 vs. 0.785 on DeepSWE). On average, 11% of an agent patch's code units on SWE-bench Verified are still unneeded, and 89% of those change behavior. Debug steps write almost none of the unneeded code. Code necessity differs substantially by model; it is unrelated to resolve rate on SWE-bench Verified and negatively correlated with it on DeepSWE (Spearman -0.59, p = 0.01). On SWE-bench Verified, pruning with DRA using only the tests the agent can see (its own tests and the repository's) removes the majority of unneeded code but also some needed code (67% recall, 46% precision), and 89% of pruned patches still resolve the task; asking the agent to audit its own diff is more precise but less effective (36% recall, 66% precision). We recommend that benchmarks report code necessity next to resolve rate and that over-editing be addressed through model training and harness-level pruning.
+# Translation (by gpt-5.6-luna)
+- エージェントのパッチは開発者のパッチより大きく、これは広く「過剰編集」と解釈されている。しかし、パッチのサイズだけでは、追加された編集が必要なのか、何を変更しているのか、どこから生じたのかは分からない。そこで本研究では、Delta Residue Attribution（DRA）を導入する。DRAはエージェントの軌跡を再実行し、最終パッチの各ブロック（単位）を、それを書き込んだステップまで追跡する。そして各単位を元に戻したうえでタスクのテストを再実行し、その単位が必要かどうかを判定する。
+
+SWE-bench Verified（6,728件）およびDeepSWE（932件）における、18種類の最先端モデルによる解決済みGitHub Copilot CLI軌跡7,660件にDRAを適用し、同じ手法で開発者のパッチも評価した。エージェントのパッチは実際に開発者より多くの行を変更している。SWE-bench Verifiedでは、追加編集の大半がテスト（61%）とドキュメント（13%）の追加である一方、DeepSWEでは追加編集の多くがコード（58%）である。
+
+両ベンチマークにおいて、エージェントのコードは平均して開発者のコードと同等以上に必要なものであった。平均の $NP_{code}$ は、SWE-bench Verifiedでエージェントが0.887、開発者が0.864であり、18モデル中11モデルでは開発者より不要なコードが少なかった。DeepSWEでは、それぞれ0.797と0.785であった。平均すると、SWE-bench Verifiedにおけるエージェントのパッチのコード単位の11%は依然として不要であり、その89%は挙動を変更していた。デバッグのステップが不要なコードを書き込むことはほとんどなかった。
+
+コードの必要性にはモデル間で大きな差があった。SWE-bench Verifiedでは解決率との関連はなく、DeepSWEでは解決率と負の相関があった（Spearmanの順位相関係数 -0.59、p = 0.01）。SWE-bench Verifiedにおいて、エージェントが閲覧できるテスト（自身のテストとリポジトリのテスト）のみを用いてDRAによる枝刈りを行うと、不要なコードの大部分を削除できるが、必要なコードも一部削除してしまう（再現率67%、適合率46%）。また、枝刈り後のパッチの89%は依然としてタスクを解決した。エージェントに自身の差分を監査させる方法は、より精度が高い一方で効果は低かった（再現率36%、適合率66%）。
+
+ベンチマークでは、解決率に加えてコードの必要性も報告することを推奨する。また、過剰編集には、モデルの訓練およびハーネスレベルでの枝刈りによって対処すべきである。
+# Summary (by gpt-5.6-luna)
+- エージェントのパッチは開発者より大きいが、サイズだけでは過剰編集の必要性を判断できない。
+そこでDRAにより、パッチの各編集単位を生成ステップまで追跡し、元に戻してテストすることで必要性を評価。
+SWE-bench VerifiedとDeepSWEの7,660軌跡を分析した結果、追加編集は前者では主にテスト・ドキュメント、後者ではコードであった。
+エージェントのコードの必要性は開発者と同等以上であり、SWE-bench Verifiedではコード単位の89%が挙動を変更していた。
+一方、モデル間で必要性には大きな差があり、解決率との単純な相関は見られなかった。
+テストに基づく枝刈りは不要なコードを削減できるが、一部の必要なコードも失うため、ベンチマークでは解決率に加えてコードの必要性を報告すべきである。</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/dair_ai/status/2125964299227242769?a=XtVehkad0cGD2vcYDmU&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p><p>claudeと問答し一言で整理させると<br>> エージェントのパッチが大きいのは、主にテストや文書を足しているからで、コード自体の無駄は開発者と同程度。ただし、残る無駄はモデルごとに差があり、後処理で減らせる<br><br>ということらしい。</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
 <title>[Paper Note] Ambiguous Fits: The Rashomon Effect and Challenges in Scaling Law Estimation, Bruno Mlodozeniec+, arXiv'26, 2026.10</title>
 <original-paper-blog-link>https://arxiv.org/abs/2610.34514</original-paper-blog-link>
 <repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7138</repo-issue-link>
