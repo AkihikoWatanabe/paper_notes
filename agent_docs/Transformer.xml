@@ -1,5 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<paper-list last-updated="2026-12-01">
+<paper-list last-updated="2026-12-04">
+<paper-entry>
+<title>[Paper Note] Grouped Mixture-of-Experts, Chao Wang+, arXiv'26, 2026.11</title>
+<original-paper-blog-link>https://arxiv.org/abs/2611.36205</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7280</repo-issue-link>
+<tags>NLP, LanguageModel, Transformer, Architecture, MoE(Mixture-of-Experts), Selected Papers/Blogs, Initial Impression Notes</tags>
+<repo-issue-date>2026-12-04</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2611.36205
+# Authors
+  - Chao Wang
+  - Tao Zhou
+  - Jiaqi Zhang
+  - Han Lu
+  - Yuwei Jiang
+  - Mingliang Zhang
+  - Hong Liu
+  - Chang Lu
+  - Weilin Cai
+  - Gang Liu
+  - Bole Zhou
+  - Tao Li
+  - Ge Li
+  - Yipeng Mei
+  - Yifan Lu
+  - Xue Wang
+  - Peng Pei
+  - Yuchen Xie
+  - Xunliang Cai
+# Abstract
+  - Fine-grained expert segmentation has become a cornerstone of modern mixture-of-experts (MoE) architectures. Extending this design along an orthogonal dimension, we introduce Grouped Mixture-of-Experts (GMoE), which projects the hidden state into multiple low-dimensional groups, each with an independent router and dedicated expert pool, before merging their outputs back into the residual stream. To integrate this grouped architecture into established fine-grained MoE training recipes, we develop a training-aligned parameterization that enables their reuse without additional hyperparameter tuning. Together, the architecture and its tailored parameterization improve sparsity scaling at a constant active-compute budget. Power-law fits indicate that fine-grained MoE requires approximately 1.79 times GMoE's sparsity ratio to achieve the same validation loss. Scaling up to 69B parameters, GMoE outperforms its fine-grained baseline on all 13 benchmarks after 5T training tokens and surpasses LatentMoE on 10 of 13 benchmarks after 1.4T tokens. At the systems level, placing each group's expert pool on a single rank under expert parallelism keeps dispatch and combine local, eliminating routing-dependent workload imbalance across ranks, while kernel optimizations further accelerate local execution. Collectively, these results demonstrate that GMoE improves both model performance and distributed training efficiency.
+# Translation (by gpt-5.6-luna)
+- きめ細かなエキスパート分割は、現代のMixture-of-Experts（MoE）アーキテクチャの中核となっている。本研究では、この設計を直交する方向へ拡張し、Grouped Mixture-of-Experts（GMoE）を提案する。GMoEは、隠れ状態を複数の低次元グループへ射影し、それぞれに独立したルーターと専用のエキスパートプールを割り当てたうえで、各グループの出力を残差ストリームへ再統合する。さらに、このグループ化アーキテクチャを既存のきめ細かなMoE学習レシピに統合するため、追加のハイパーパラメータ調整なしにそれらを再利用できる、学習に整合したパラメータ化を開発した。アーキテクチャと、それに適合したパラメータ化を組み合わせることで、アクティブな計算量を一定に保ちながら、スパース性のスケーリングが改善される。べき乗則による近似から、同じ検証損失を達成するには、きめ細かなMoEはGMoEの約1.79倍のスパース性比率を必要とすることが示される。パラメータ数を690億まで拡大した場合、GMoEは、5兆個の学習トークン後に13個すべてのベンチマークで、きめ細かなベースラインを上回り、1.4兆個のトークン後には13個中10個のベンチマークでLatentMoEを上回る。システムレベルでは、エキスパート並列化において各グループのエキスパートプールを単一のランク上に配置することで、ディスパッチと結合をローカルに維持し、ルーティングに依存するランク間のワークロード不均衡を排除できる。さらに、カーネル最適化によってローカル実行がいっそう高速化される。これらの結果は総合的に、GMoEがモデル性能と分散学習効率の双方を改善することを示している。
+# Summary (by gpt-5.6-luna)
+- 隠れ状態を低次元グループに分割し、各グループに独立したルーターとエキスパートを割り当てるGMoEを提案。  
+既存のMoE学習レシピを追加調整なしで適用できるパラメータ化により、計算量を維持したままスパース性のスケーリングを改善する。  
+GMoEは同じ検証損失に必要なスパース性を削減し、69Bモデルで細粒度MoEやLatentMoEを多くのベンチマークで上回った。  
+さらに、エキスパートプールをランク内に配置して通信と負荷不均衡を抑制し、分散学習効率も向上。</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/rosinality/status/2127339529350639866?a=GKyohk7J1c709EslJCc&s=20"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p><p>（multi-head attentionのように、）隠れ状態を複数のグループに分けて、別々のrouter, experts poolによって処理し、最終的に統合する。<br><br>あるグループはそのグループに対するexperts poolにしかroutingされないため、experts poolを単一のGPUに配置すれば、単一GPUのみで処理を終えることができ（るためGPU間の通信を避けられ）、かつ各グループが全てのtokenを処理するため特定のGPUにトークンが偏るといったことがそもそも起きない。</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>[Paper Note] Scaling Laws for LLM Memory Sparsity, Maciej Stefaniak+, arXiv'26, 2026.11</title>
+<original-paper-blog-link>https://arxiv.org/abs/2611.37471</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7278</repo-issue-link>
+<tags>NLP, LanguageModel, Transformer, Architecture, Scaling Laws, memory, Sparse</tags>
+<repo-issue-date>2026-12-04</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2611.37471
+# Authors
+  - Maciej Stefaniak
+  - Romain Lepert
+  - Mart Van Baalen
+  - Rob Hesselink
+  - Paul N. Whatmough
+  - Babak Ehteshami Bejnordi
+# Abstract
+  - Sparse memory architectures offer a route to expanding language-model capacity while accessing only a small fraction of parameters per token. Their finer access granularity promises greater sparsity than conventional mixture-of-experts (MoE), but how memory capacity should scale with active computation and training data remains insufficiently understood. We study how architecture and sparsity should vary with parameter and training-compute budgets. We introduce scaling laws for Product Key Memory (PKM) that capture how active parameters, memory capacity, and training tokens jointly determine loss, using 421 measured training endpoints from 44 configurations spanning dense Transformers, PKM, token-indexed memory (STEM), and MoE, with total parameter capacities reaching 21.9B and training budgets reaching 128B tokens. The fitted laws reveal distinct regions of architectural advantage: PKM achieves the lowest predicted loss when capacity is abundant relative to compute, MoE is preferred in an intermediate regime, and dense Transformers become preferable when compute is abundant relative to capacity. Within PKM, increasing capacity at fixed compute favors greater sparsity, whereas increasing compute at fixed capacity favors more active parameters. Along a hardware-calibrated scaling path, PKM maintains lower predicted loss at higher optimal sparsity than MoE, permitting more training tokens and fewer operational FLOPs per token. A complementary roofline analysis estimates a 7.6x PKM token-throughput advantage over MoE in the modeled mobile inference setting. Together, these findings characterize when sparse memory offers advantages in predicted loss and execution efficiency.
+# Translation (by gpt-5.6-luna)
+- スパースメモリアーキテクチャは、トークンごとにパラメータのごく一部だけを利用しながら、言語モデルの容量を拡大する手段を提供する。より細かなアクセス粒度により、従来のMixture-of-Experts（MoE）よりも高いスパース性が期待できるが、メモリ容量をアクティブな計算量や学習データに対してどのように拡大すべきかについては、いまだ十分に理解されていない。本研究では、パラメータ数および学習計算量の予算に応じて、アーキテクチャとスパース性をどのように変化させるべきかを検討する。
+
+具体的には、Product Key Memory（PKM）に関するスケーリング則を導入する。このスケーリング則は、アクティブパラメータ数、メモリ容量、学習トークン数が損失をどのように決定するかを捉えるものであり、密なTransformer、PKM、トークンインデックス付きメモリ（STEM）、MoEにまたがる44種類の構成から得られた421個の実測学習エンドポイントを用いている。総パラメータ容量は最大219億、学習予算は最大1280億トークンに達する。
+
+適合されたスケーリング則から、アーキテクチャ上の優位性が異なる複数の領域に分かれることが明らかになった。すなわち、計算量に対して容量が豊富な場合にはPKMが予測損失を最小にし、中間的な領域ではMoEが適し、容量に対して計算量が豊富な場合には密なTransformerがより適している。PKM内部では、計算量を固定して容量を増やすと、より高いスパース性が有利になる一方、容量を固定して計算量を増やすと、より多くのアクティブパラメータを用いることが有利になる。
+
+ハードウェアに基づいて較正したスケーリング経路では、PKMはMoEよりも高い最適スパース性を維持しながら、より低い予測損失を達成する。その結果、より多くの学習トークンを使用でき、トークンあたりの実行FLOPsも削減できる。さらに、補完的なルーフライン分析により、モデル化したモバイル推論環境では、PKMがMoEに対してトークン処理スループットで7.6倍の優位性を持つと推定された。以上の結果は、予測損失と実行効率の観点から、スパースメモリが有利となる条件を明らかにするものである。
+# Summary (by gpt-5.6-luna)
+- スパースメモリアーキテクチャにおいて、計算量・容量・学習トークン数に応じた最適なスパース性をスケーリング則で分析。  
+計算量に対して容量が豊富な領域ではPKM、中間領域ではMoE、計算量が豊富な領域では密なTransformerが有利であり、PKMはMoEより低損失・低FLOPsを実現。  
+さらに、モバイル推論ではPKMがMoEを最大7.6倍上回るスループットを示した。</issue-body>
+<maintainer-comment-text><p>元ポスト:
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/rosinality/status/2127330860534034614?a=iLtV-5PSus3mgCkj4Hc&s=20"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p><p>関連:<br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/6225" target="_blank" rel="noopener noreferrer">[Paper Note] Large Memory Layers with Product Keys, Guillaume Lample+, NIPS'19, 2019.07</a>
+</p></maintainer-comment-text>
+</paper-entry>
+
 <paper-entry>
 <title>[Paper Note] Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation, Shipeng Bai+, arXiv'26, 2026.11</title>
 <original-paper-blog-link>https://arxiv.org/abs/2611.34276</original-paper-blog-link>
@@ -11888,7 +11981,7 @@ ViLTは、従来のVLPモデルよりも数十倍高速でありながら、競�
 <title>Lean Verified Transformers, Sasha Rush, 2026.09</title>
 <original-paper-blog-link>https://srush.github.io/lean-transformer/</original-paper-blog-link>
 <repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/6586</repo-issue-link>
-<tags>Analysis, NLP, Transformer, Blog, Selected Papers/Blogs, reading, One-Line Notes, Proofs, Reading Reflections, Author Thread-Post</tags>
+<tags>Analysis, NLP, Transformer, Blog, Selected Papers/Blogs, reading, One-Line Notes, Lean/Proofs, Reading Reflections, Author Thread-Post</tags>
 <repo-issue-date>2026-09-17</repo-issue-date>
 <issue-body>https://srush.github.io/lean-transformer/</issue-body>
 <maintainer-comment-text><p>元ポスト:
