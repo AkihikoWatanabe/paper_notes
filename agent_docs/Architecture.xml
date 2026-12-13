@@ -1,5 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<paper-list last-updated="2026-12-04">
+<paper-list last-updated="2026-12-12">
+<paper-entry>
+<title>[Paper Note] MiniMax Sparse Attention 2: Hardware-Efficient Long-Context Modeling at Frontier Scale, Xunhao Lai+, arXiv'26, 2026.12</title>
+<original-paper-blog-link>https://arxiv.org/abs/2612.07395</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7335</repo-issue-link>
+<tags>NLP, LanguageModel, Transformer, Architecture, SparseAttention</tags>
+<repo-issue-date>2026-12-12</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2612.07395
+# Authors
+  - Xunhao Lai
+  - Vito Zhang
+  - Yufeng Yang
+  - Weiqi Xu
+  - Xiaoyu He
+  - Xiaolong Li
+  - Yanxi Wu
+  - Haichao Zhu
+  - Qingliang Zhang
+  - Da Chen
+  - Zihang Ma
+  - Xingyi Han
+  - Yulong Ao
+  - Songquan Zhu
+  - Jinkai Hu
+  - Zhaowu Pan
+  - Zekun Li
+  - Jiayao Li
+  - Ziyao Ren
+  - Simin Xiong
+  - Jingkai Zhou
+  - Haohai Sun
+  - Pengyu Zhao
+# Abstract
+  - Sparse attention bounds the number of tokens each query attends to, yet reducing theoretical FLOPs does not automatically translate into end-to-end speedups. On modern GPUs, realized efficiency is governed by matrix-units arithmetic intensity, special-function hardware throughput, and the orchestration of computation, communication, and memory access. We present MiniMax Sparse Attention 2 (MSA2), which is co-designed with these hardware constraints. The Main Branch introduces a shared-KV MQA with expanded query heads and larger head dimensions, which elevates arithmetic intensity, amortizes softmax exponential costs, and enables fine-grained block selection. The Index Branch scores blocks by a simple maximum over multi-head logits using only low-precision matrix multiplications and max reductions, and compresses its keys with a learned softmax pooling. A 2-layer lookahead further feeds each indexer from earlier hidden states, moving index scoring and KV loading off the critical path and enabling full KV-cache offloading during decoding. On the systems side, we develop highly efficient kernels for sparse attention, Top-k selection, and the KL loss that achieve high hardware utilization. For training, our context-parallel system, MagiSparse, balances causal workloads and overlaps mask-aware, hierarchical KV communication with computation at low compute-unit cost. Deployed in every attention layer of MiniMax-M4, MSA2 reduces the per-token, per-layer KV cache by 4 times over MiniMax-M3 and achieves 4.48 times and 8.00 times the sparse attention TFLOP/s of MSA in FP8 prefill and decoding.
+# Translation (by gpt-5.6-luna)
+- スパースアテンションは、各クエリが参照するトークン数に上限を設けるが、理論上のFLOPsを削減しても、エンドツーエンドの高速化が自動的に実現するわけではない。最新のGPUでは、実際の効率は、行列演算ユニットの算術強度、特殊関数ハードウェアのスループット、そして計算・通信・メモリアクセスの協調によって決まる。そこで我々は、こうしたハードウェア上の制約と協調設計されたMiniMax Sparse Attention 2（MSA2）を提案する。
+
+メインブランチでは、クエリヘッド数を拡張し、ヘッド次元を大きくした共有KV型MQAを導入する。これにより算術強度を高め、softmaxの指数計算コストを償却するとともに、きめ細かなブロック選択を可能にする。インデックスブランチでは、低精度の行列乗算と最大値リダクションのみを用い、マルチヘッドのロジットに対する単純な最大値によってブロックをスコアリングし、学習可能なsoftmaxプーリングによってキーを圧縮する。さらに、2層先読み機構により、各インデクサーに先行する隠れ状態を入力することで、インデックスのスコアリングとKVのロードをクリティカルパスから外し、デコード時のKVキャッシュ全オフロードを可能にする。
+
+システム面では、スパースアテンション、Top-k選択、KL損失のための高効率カーネルを開発し、ハードウェアを高い利用率で動作させる。学習においては、コンテキスト並列システムMagisparseを開発し、因果的なワークロードを均衡化するとともに、マスクを考慮した階層的なKV通信と計算を、低い演算ユニットコストでオーバーラップさせる。MiniMax-M4のすべてのアテンション層に導入されたMSA2は、MiniMax-M3と比較してトークン当たり・層当たりのKVキャッシュを4分の1に削減し、FP8のプレフィルおよびデコードにおいて、MSAのスパースアテンション性能比でそれぞれ4.48倍および8.00倍のTFLOP/sを達成する。
+# Summary (by gpt-5.6-luna)
+- スパースアテンションの理論的なFLOPs削減だけでは、GPU上での実効的な高速化は保証されない。
+MSA2では、算術強度を高める共有KV型MQAと、低精度行列乗算・最大値リダクションによる効率的なブロック選択を導入。
+さらに、先読み機構によってインデックス計算とKVロードをクリティカルパスから外し、専用カーネルとMagisparseによって計算・通信・メモリアクセスを協調させる。
+MiniMax-M4では、KVキャッシュを従来の4分の1に削減し、FP8においてプレフィルで4.48倍、デコードで8.00倍の性能向上を達成。</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/_akhaliq/status/2129846411361722601?a=-VmumGf65Z9WRexH8F8&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
 <paper-entry>
 <title>[Paper Note] Grouped Mixture-of-Experts, Chao Wang+, arXiv'26, 2026.11</title>
 <original-paper-blog-link>https://arxiv.org/abs/2611.36205</original-paper-blog-link>
