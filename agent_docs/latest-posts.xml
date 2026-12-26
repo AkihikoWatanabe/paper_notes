@@ -1,5 +1,184 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<paper-list last-updated="2026-12-24">
+<paper-list last-updated="2026-12-25">
+<paper-entry>
+<title>[Paper Note] Asynchronous RL Done Right: Balance the Nodes Before Bounding Staleness, Kazuki Fujii+, arXiv'26, 2026.12</title>
+<original-paper-blog-link>https://arxiv.org/abs/2612.39594</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7421</repo-issue-link>
+<tags></tags>
+<repo-issue-date>2026-12-25</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2612.39594
+# Authors
+  - Kazuki Fujii
+  - Hayate Iso
+  - Yueying Li
+  - Pavani Majety
+  - Pantea Zardoshti
+  - Zichao Yue
+  - Shreya Gupta
+  - Rahul Raman
+  - Akash Mehra
+  - Parth Mannan
+  - Terry Kong
+  - Jon Barker
+  - Vitaly Kurin
+  - Jorge Albericio Latorre
+  - Preyesh Dalmia
+  - Jonathan Raiman
+  - Saurabh Mishra
+  - Ashwath Aithal
+  - Mohammad Shoeybi
+  - Bita Darvish Rouhani
+# Abstract
+  - Disaggregated asynchronous RL (Async RL) assigns training and rollout to dedicated GPU nodes to reduce GPU idle time in LLM post-training. How stale data affects stability remains unclear. Prior work focuses on upper bounds such as maximum weight staleness ($W_{\max}$), but staleness depends on how the train:rollout node ratio balances trainer consumption and rollout generation. We formalize how the node ratio shifts execution between train-bound and rollout-bound regimes and determines step time and staleness via a steady-state queueing relation, validating this analysis across 59 reasoning RL runs (Qwen3-4B, Qwen3-30B-A3B) and multi-turn agentic RL. Once rollout regeneration no longer limits batch supply, relaxing $W_{\max}$ yields no throughput gain in either regime and increases staleness in the train-bound regime, while overly tight $W_{\max}$ settings discard completed rollouts. In reasoning RL, balancing the node ratio over a train-bound allocation improves steady-state update throughput by $1.80$--$2.15\times$, reduces 300-step wall-clock time by $1.70$--$2.11\times$, and accelerates time to target AIME accuracy by $1.47$--$2.24\times$ at comparable or higher final accuracy, with staleness near 2--3 on the rollout-bound side of the balance point. Across all 59 runs, all eight collapses occur under train-bound allocations above staleness 15. Sample-level loss maintains stability at higher staleness than token-level loss, and train--rollout log-probability mismatch normalized by each run's early-step mean anticipates all eight observed collapses before training reward declines. Multi-turn agentic RL exhibits the same bottleneck and queueing behavior, where higher in-flight concurrency raises empty-buffer staleness. We recommend balancing the node ratio first, then setting $W_{\max}$ as an upper bound on staleness.
+# Translation (by gpt-5.6-luna)
+- 分散型非同期RL（Async RL）では、LLMのポストトレーニングにおけるGPUのアイドル時間を削減するため、学習とロールアウトを専用のGPUノードに割り当てる。データの古さ（staleness）が安定性に及ぼす影響は、いまだ明らかではない。従来研究は最大重みの古さ（$W_{\max}$）のような上限値に焦点を当ててきたが、古さは、学習器によるデータ消費とロールアウト生成のバランスを決める学習ノード数とロールアウトノード数の比率に依存する。本研究では、ノード比率が実行を学習律速の状態とロールアウト律速の状態の間でどのように移行させ、定常状態の待ち行列関係を通じてステップ時間とデータの古さを決定するかを定式化する。この分析を、59件の推論RL実行（Qwen3-4B、Qwen3-30B-A3B）およびマルチターンのエージェント型RLで検証した。
+
+ロールアウトの再生成がバッチ供給のボトルネックでなくなると、$W_{\max}$を緩和しても、いずれの状態においてもスループットは向上せず、学習律速の状態ではデータの古さが増大する。一方、$W_{\max}$を過度に厳しく設定すると、完了済みのロールアウトが破棄される。推論RLでは、学習律速の割り当てからノード比率をバランス点に近づけることで、定常状態における更新スループットが$1.80$～$2.15\times$向上し、300ステップの実時間が$1.70$～$2.11\times$短縮され、AIMEの目標精度に到達するまでの時間が$1.47$～$2.24\times$短縮された。最終精度は同等以上であり、バランス点のロールアウト律速側では、データの古さはおよそ2～3であった。
+
+59件すべての実行において、8件の崩壊はすべて、データの古さが15を超える学習律速の割り当てで発生した。サンプルレベルの損失は、トークンレベルの損失よりも高いデータの古さにおいて安定性を維持した。また、各実行の初期ステップにおける平均値で正規化した、学習時とロールアウト時の対数確率の不一致は、学習報酬が低下する前に、観測された8件すべての崩壊を予測した。マルチターンのエージェント型RLでも同じボトルネックと待ち行列の挙動が見られ、処理中の同時実行数が増えるほど、空バッファに起因するデータの古さが増大した。
+
+まずノード比率を均衡させ、その後、$W_{\max}$をデータの古さに対する上限として設定することを推奨する。
+# Summary (by gpt-5.6-luna)
+- Async RLでは、学習ノードとロールアウトノードの比率が、学習律速・ロールアウト律速、ステップ時間、データの古さを決定する。  
+ロールアウトがボトルネックでない場合、$W_{\max}$の緩和はスループットを改善せず、学習律速では古さを増大させる。  
+ノード比率を均衡点に近づけることで、更新スループットと実行時間を大幅に改善し、最終精度を維持できる。  
+データの古さが15を超える学習律速の設定では崩壊が発生し、対数確率の不一致が崩壊を予測した。  
+まずノード比率を均衡させ、その後に$W_{\max}$を古さの上限として設定することを推奨。</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/okoge_kaz/status/2136122058555928754?2A=UHZViJ6wMR2FanBEU4A&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>GPT-OSS Swallow, Swallow LLM, 2026.12</title>
+<original-paper-blog-link>https://swallow-llm.github.io/gptoss-swallow.ja.html</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7420</repo-issue-link>
+<tags>NLP, LanguageModel, OpenWeight, Japanese, Author Thread-Post</tags>
+<repo-issue-date>2026-12-25</repo-issue-date>
+<issue-body>https://swallow-llm.github.io/gptoss-swallow.ja.html</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/chokkanorg/status/2136058949518676124?SJ=sP3HdSv7tHEJMiPujG8&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>[Paper Note] NeMo-Aligner: Scalable Toolkit for Efficient Model Alignment, Gerald Shen+, arXiv'24, 2024.05</title>
+<original-paper-blog-link>https://arxiv.org/abs/2405.01481</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7419</repo-issue-link>
+<tags>COLM</tags>
+<repo-issue-date>2026-12-25</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2405.01481
+# Authors
+  - Gerald Shen
+  - Zhilin Wang
+  - Olivier Delalleau
+  - Jiaqi Zeng
+  - Yi Dong
+  - Daniel Egert
+  - Shengyang Sun
+  - Jimmy Zhang
+  - Sahil Jain
+  - Ali Taghibakhshi
+  - Markel Sanz Ausin
+  - Ashwath Aithal
+  - Oleksii Kuchaiev
+# Abstract
+  - Aligning Large Language Models (LLMs) with human values and preferences is essential for making them helpful and safe. However, building efficient tools to perform alignment can be challenging, especially for the largest and most competent LLMs which often contain tens or hundreds of billions of parameters. We create NeMo-Aligner, a toolkit for model alignment that can efficiently scale to a thousand GPUs for training the largest open-source LLMs such as Nemotron 4 340B and Llama 3.1 405B. NeMo-Aligner comes with highly optimized and scalable implementations for major paradigms of model alignment such as: Reinforcement Learning from Human Feedback (RLHF), Direct Preference Optimization (DPO), SteerLM, and Self-Play Fine-Tuning (SPIN). Additionally, our toolkit supports running most of the alignment techniques in a Parameter Efficient Fine-Tuning (PEFT) setting. NeMo-Aligner is designed for extensibility, allowing support for other alignment techniques with minimal effort. It is open-sourced with Apache 2.0 License and we invite community contributions at https://github.com/NVIDIA/NeMo-Aligner
+# Translation (by gpt-5.6-luna)
+- 大規模言語モデル（LLM）を人間の価値観や選好に整合させることは、モデルを有用かつ安全にするうえで不可欠です。しかし、特に数百億から数千億のパラメータを持つ、最大規模かつ最も高性能なLLMに対しては、整合を効率的に実施するためのツールの構築は困難です。そこで私たちは、Nemotron 4 340BやLlama 3.1 405Bなど、最大規模のオープンソースLLMの学習を最大1,000基のGPUに効率的にスケールさせられる、モデル整合のためのツールキットNeMo-Alignerを開発しました。
+
+NeMo-Alignerには、モデル整合における主要な手法である、人間のフィードバックからの強化学習（RLHF）、直接選好最適化（DPO）、SteerLM、自己対戦ファインチューニング（SPIN）について、高度に最適化され、スケーラブルな実装が備わっています。さらに本ツールキットは、整合手法の大半をパラメータ効率のよいファインチューニング（PEFT）環境で実行することもサポートしています。NeMo-Alignerは拡張性を考慮して設計されており、他の整合手法にも最小限の労力で対応できます。Apache 2.0ライセンスのもとでオープンソースとして公開しており、https://github.com/NVIDIA/NeMo-Aligner でコミュニティからの貢献を歓迎しています。
+# Summary (by gpt-5.6-luna)
+- LLMを人間の価値観や選好に整合させるため、最大1,000基のGPUでNemotron 4 340BやLlama 3.1 405Bなどの大規模モデルに対応可能なツールキットNeMo-Alignerを開発。
+RLHF、DPO、SteerLM、SPINを効率的かつスケーラブルに実装し、PEFTにも対応。
+拡張性が高く、Apache 2.0ライセンスでオープンソースとして公開。</issue-body>
+<maintainer-comment-text><p>openreview:
+
+{% raw %}
+<a href="https://openreview.net/forum?id=yK2eGE8QVW" target="_blank" rel="noopener noreferrer">https://openreview.net/forum?id=yK2eGE8QVW</a>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>[Paper Note] Act Only When It Pays: Efficient Reinforcement Learning for LLM Reasoning via Selective Rollouts, Haizhong Zheng+, arXiv'25, 2025.06</title>
+<original-paper-blog-link>https://arxiv.org/abs/2506.02177</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7418</repo-issue-link>
+<tags>NeurIPS</tags>
+<repo-issue-date>2026-12-25</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2506.02177
+# Authors
+  - Haizhong Zheng
+  - Yang Zhou
+  - Brian R. Bartoldson
+  - Bhavya Kailkhura
+  - Fan Lai
+  - Jiawei Zhao
+  - Beidi Chen
+# Abstract
+  - Reinforcement learning, such as PPO and GRPO, has powered recent breakthroughs in LLM reasoning. Scaling rollout to sample more prompts enables models to selectively use higher-quality data for training, which can stabilize RL training and improve model performance. However, this comes at the cost of significant computational overhead. In this paper, we show that a substantial portion of this overhead can be avoided by skipping uninformative prompts before rollout. Our analysis of reward dynamics reveals a strong temporal consistency in prompt value: prompts that are uninformative in one epoch of training are likely to remain uninformative in future epochs. Based on these insights, we propose GRESO (GRPO with Efficient Selective Rollout), an online, lightweight pre-rollout filtering algorithm that predicts and skips uninformative prompts using reward training dynamics. By evaluating GRESO on a broad range of math reasoning benchmarks and models, such as Qwen2.5-Math-1.5B, DeepSeek-R1-Distill-Qwen-1.5B, and Qwen2.5-Math-7B, we show that GRESO achieves up to 2.4x wall-clock time speedup in rollout and up to 2.0x speedup in total training time without accuracy degradation.
+# Translation (by gpt-5.6-luna)
+- PPOやGRPOなどの強化学習は、近年のLLMにおける推論の飛躍的な進歩を支えてきた。より多くのプロンプトをサンプリングするためにロールアウトをスケールさせることで、モデルは学習に用いる高品質なデータを選択的に活用でき、RL学習の安定化とモデル性能の向上が可能になる。しかし、その代償として大きな計算オーバーヘッドが生じる。本論文では、ロールアウト前に情報量のないプロンプトをスキップすることで、このオーバーヘッドの相当な部分を回避できることを示す。報酬のダイナミクスを分析した結果、プロンプトの価値には強い時間的一貫性があることが明らかになった。すなわち、学習のあるエポックで情報量のないプロンプトは、その後のエポックでも情報量のないままである可能性が高い。
+
+これらの知見に基づき、報酬の学習ダイナミクスを用いて情報量のないプロンプトを予測・スキップする、オンラインかつ軽量なロールアウト前フィルタリングアルゴリズムであるGRESO（GRPO with Efficient Selective Rollout）を提案する。Qwen2.5-Math-1.5B、DeepSeek-R1-Distill-Qwen-1.5B、Qwen2.5-Math-7Bなど、幅広い数学推論ベンチマークおよびモデルでGRESOを評価した結果、精度を低下させることなく、ロールアウトにおける実時間を最大2.4倍、学習全体の時間を最大2.0倍高速化できることを示した。
+# Summary (by gpt-5.6-luna)
+- RLにおけるロールアウトでは、情報量のないプロンプトが計算オーバーヘッドを生じさせる。
+報酬の時間的一貫性を利用して、GRESOが情報量のないプロンプトを事前に予測・スキップし、精度を維持したままロールアウトを最大2.4倍、学習全体を最大2.0倍高速化。</issue-body>
+<maintainer-comment-text><p>openreview:
+
+{% raw %}
+<a href="https://openreview.net/forum?id=x5lITYXmW2" target="_blank" rel="noopener noreferrer">https://openreview.net/forum?id=x5lITYXmW2</a>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>LLM-jp-4.2 モデルの公開, 国立情報学研究所 大規模言語モデル研究開発センター, 2026.12</title>
+<original-paper-blog-link>https://llmc.nii.ac.jp/llm-jp/blog/llm-jp-4-2-8b/</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7417</repo-issue-link>
+<tags>NLP, LanguageModel, OpenWeight, Japanese, OpenSource, Selected Papers/Blogs, reading, Author Thread-Post</tags>
+<repo-issue-date>2026-12-25</repo-issue-date>
+<issue-body>https://llmc.nii.ac.jp/llm-jp/blog/llm-jp-4-2-8b/</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/llm_jp/status/2136281620521066665?LW=jOezp-K3BnRsVuG72EM&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p><p>HF:
+
+{% raw %}
+<a href="https://huggingface.co/llm-jp/llm-jp-4.2-8b-thinking" target="_blank" rel="noopener noreferrer">https://huggingface.co/llm-jp/llm-jp-4.2-8b-thinking</a>
+{% endraw %}
+
+<br><br>データセットや、ドラフトモデル、量子化版などもブログ中にリンクの記載がありそちらを参照のこと。</p></maintainer-comment-text>
+</paper-entry>
+
 <paper-entry>
 <title>Introducing Claude Opus 5.6 and Claude Sonnet 5.6, Anthropic, 2026.12</title>
 <original-paper-blog-link>https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</original-paper-blog-link>
@@ -1630,7 +1809,7 @@ https://www.noetra.co.jp/models/noetra-226b-a20b/</issue-body>
 <title>[Paper Note] Tmax: A simple recipe for terminal agents, Hamish Ivison+, arXiv'26, 2026.06</title>
 <original-paper-blog-link>https://arxiv.org/abs/2606.23321</original-paper-blog-link>
 <repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7367</repo-issue-link>
-<tags>Analysis, NLP, LanguageModel, Supervised-FineTuning (SFT), ReinforcementLearning, AIAgents</tags>
+<tags>Analysis, NLP, LanguageModel, Supervised-FineTuning (SFT), ReinforcementLearning, AIAgents, Selected Papers/Blogs</tags>
 <repo-issue-date>2026-12-18</repo-issue-date>
 <issue-body># URL
 - https://arxiv.org/abs/2606.23321
@@ -3250,260 +3429,6 @@ inproceedings{hollbeck2026claudecoke,
 {% endraw %}
 
 </p><p>Molmoシリーズの最新モデルで、3Dの認識（depth, 向き等）と3D Bounding Boxによる物体のgroundingなどができるVLM</p></maintainer-comment-text>
-</paper-entry>
-
-<paper-entry>
-<title>[Paper Note] Nemotron 3.5 Embed and Rerank: Open State-of-the-Art Models for Multimodal and Multilingual Retrieval, Yauhen Babakhin+, arXiv'26, 2026.12</title>
-<original-paper-blog-link>https://arxiv.org/abs/2612.02850</original-paper-blog-link>
-<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7317</repo-issue-link>
-<tags>ComputerVision, Embeddings, NLP, Search, MultiModal, OpenWeight, 2D (Image)</tags>
-<repo-issue-date>2026-12-09</repo-issue-date>
-<issue-body># URL
-- https://arxiv.org/abs/2612.02850
-# Authors
-  - Yauhen Babakhin
-  - Jiarui Cai
-  - Ronay Ak
-  - Gabriel Moreira
-  - Vinay Raman
-  - Oliver Holworthy
-  - Radek Osmulski
-  - Bo Liu
-  - Even Oldridge
-# Abstract
-  - We present Nemotron 3 Embed and Nemotron 3.5 Embed and Rerank, a family of open-weight retrieval models spanning multilingual text retrieval, visual document retrieval, and reranking. The family provides embedding and reranking models at 8B and 1B scales. Nemotron 3 Embed establishes multilingual text representations through backbone adaptation and retrieval training. Nemotron 3.5 Embed extends these models to document images while preserving their text embeddings, allowing existing text indexes to be reused. Retrieval-aware pruning and knowledge distillation produce compact models that retain strong retrieval quality while reducing model size and inference cost. Nemotron 3.5 Rerank complements the embedding models with pointwise relevance scoring over text, image, and the combined modalities. We document the architectures, training data, and training procedures, and evaluate retrieval quality and serving efficiency across the family. The family achieves state-of-the-art results on RTEB, on ViDoRe v3 among single-vector retrieval models, and on the ViDoRe v3.1 reranking evaluation (leaderboard standing as of 11-30-2026). Experiments further show that adding reranking improves retrieval accuracy while reducing agent inference token usage. We release the model weights under licenses permitting commercial use, together with recipes for domain adaptation.
-# Translation (by gpt-5.6-luna)
-- Nemotron 3 Embed、Nemotron 3.5 EmbedおよびRerankを提案する。これらは、多言語テキスト検索、視覚的文書検索、リランキングに対応するオープンウェイト検索モデルのファミリーである。本ファミリーは、8Bおよび1B規模の埋め込みモデルとリランキングモデルを提供する。Nemotron 3 Embedは、バックボーンの適応と検索学習を通じて、多言語テキスト表現を構築する。Nemotron 3.5 Embedは、テキスト埋め込みを維持したままこれらのモデルを文書画像に拡張するため、既存のテキストインデックスを再利用できる。検索を考慮したプルーニングと知識蒸留により、モデルサイズと推論コストを削減しつつ、高い検索品質を維持するコンパクトなモデルを実現する。Nemotron 3.5 Rerankは、テキスト、画像、および両モダリティを組み合わせた入力に対するポイントワイズの関連度スコアリングによって、埋め込みモデルを補完する。本稿では、アーキテクチャ、学習データ、学習手順を記述し、本ファミリー全体にわたる検索品質とサービング効率を評価する。本ファミリーは、RTEB、単一ベクトル検索モデルを対象とするViDoRe v3、およびViDoRe v3.1のリランキング評価（2026年11月30日時点のリーダーボード順位）において、最先端の結果を達成する。さらに実験により、リランキングを追加することで検索精度が向上するとともに、エージェントの推論で使用されるトークン数が削減されることを示す。商用利用を許可するライセンスの下でモデルの重みを公開し、併せてドメイン適応のためのレシピも提供する。
-# Summary (by gpt-5.6-luna)
-- 多言語テキスト検索・視覚的文書検索・リランキングに対応する、1Bおよび8B規模のオープンウェイト検索モデル群を提案。  
-Nemotron 3 Embedは多言語テキスト表現を構築し、Nemotron 3.5 Embedは既存のテキスト埋め込みを維持したまま文書画像検索に拡張する。検索指向のプルーニングと知識蒸留で効率化し、Rerankによる関連度スコアリングで検索精度を向上。  
-RTEB、ViDoRe v3およびv3.1で最先端性能を達成し、リランキングによってエージェントの推論に必要なトークン数も削減。</issue-body>
-<maintainer-comment-text><p>元ポスト: 
-
-{% raw %}
-
-<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
-     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/dair_ai/status/2128511582653317476?a=uJCkI9cB70B8Gvsj34Y&s=46"></a></blockquote>'>
-  <div class="tweet-placeholder">Loading…</div>
-</div>
-{% endraw %}
-
-</p><p>HF:
-
-{% raw %}
-<a href="https://huggingface.co/collections/nvidia/nemotron-35-retriever" target="_blank" rel="noopener noreferrer">https://huggingface.co/collections/nvidia/nemotron-35-retriever</a>
-{% endraw %}
-
-</p></maintainer-comment-text>
-</paper-entry>
-
-<paper-entry>
-<title>[Paper Note] RoMA: VLM as Universal Robot Policy via Environment Scaling, Siyuan Hu+, arXiv'26, 2026.11</title>
-<original-paper-blog-link>https://arxiv.org/abs/2611.41797</original-paper-blog-link>
-<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7316</repo-issue-link>
-<tags>ComputerVision, NLP, Zero/Few/ManyShotPrompting, TransferLearning, VisionLanguageModel, Robotics, EmbodiedAI, Author Thread-Post</tags>
-<repo-issue-date>2026-12-09</repo-issue-date>
-<issue-body># URL
-- https://arxiv.org/abs/2611.41797
-# Authors
-  - Siyuan Hu
-  - Haiwen Diao
-  - Kairui Hu
-  - Weichen Fan
-  - Ziwei Liu
-# Abstract
-  - Everyday world knowledge, coding, 2D grounding, and mathematics already give vision-language models (VLMs) the capabilities to model 3D physical scenes in code and infer 3D geometry from RGB images. We introduce RoMA, showing that VLMs can turn these native capabilities into both an agentic world model and an end-to-end robot policy. (i) VLM as agentic world model: a VLM coding agent synthesizes 5,000 executable simulation environments, each with an automatically verified success check, enabling RoMA-27B to train with zero external robot data or human demonstrations. (ii) VLM as robot policy: post-training Qwen3.8-27B inside these environments activates closed-loop physical reasoning, combining native 2D grounding, calibrated math over numerical camera and robot inputs, and iterative feedback to plan primitive actions without external perception tools while preserving multimodal and mathematical reasoning on seven benchmarks. (iii) Zero-shot transfer: RoMA-27B transfers directly to unseen simulators, hardware setups, and the real world. Scaling the pool from 100 to 5,000 environments lifts LIBERO-Pro success from 11.07% to 56.07%, with Spatial reaching 70.8% and surpassing policies trained directly with RL on LIBERO. On RoboLab-120, RoMA-27B achieves the highest overall success at 39.3% and a 53.0 Score, outperforming both DROID-trained policies and Isaac Sim RL models. In the real world, it achieves 76.7% success across 30 trials on high-precision tasks including tight-clearance insertion, upright stacking, and multi-stage manipulation. These results show that VLMs can both model physical worlds and act zero-shot via environment scaling, offering a direct path toward universal robot policies.
-# Translation (by gpt-5.6-luna)
-- 日常世界の知識、コーディング、2Dグラウンディング、数学の能力によって、視覚言語モデル（VLM）はすでに、3D物理シーンをコードでモデル化し、RGB画像から3D幾何学を推論する能力を備えている。私たちはRoMAを提案し、VLMがこれらの本来的な能力を、エージェント型世界モデルとエンドツーエンドのロボットポリシーの双方へと発展させられることを示す。
-
-(i) エージェント型世界モデルとしてのVLM：VLMコーディングエージェントが、各環境に自動検証可能な成功判定を備えた、実行可能なシミュレーション環境を5,000個合成する。これにより、RoMA-27Bは外部のロボットデータや人間によるデモンストレーションを一切用いずに学習できる。
-
-(ii) ロボットポリシーとしてのVLM：これらの環境内でQwen3.8-27Bをポストトレーニングすることで、閉ループの物理推論が活性化される。これにより、ネイティブな2Dグラウンディング、数値的なカメラ入力およびロボット入力に対して較正された数学的推論、反復的なフィードバックを組み合わせ、外部の知覚ツールを使わずにプリミティブな動作を計画できる。同時に、7つのベンチマークにおいてマルチモーダル推論と数学的推論の能力も維持される。
-
-(iii) ゼロショット転移：RoMA-27Bは、未知のシミュレータ、ハードウェア構成、さらには実世界へ直接転移できる。環境プールを100個から5,000個へ拡大すると、LIBERO-Proにおける成功率は11.07%から56.07%へ向上し、Spatialでは70.8%に達して、LIBERO上で直接強化学習（RL）によって訓練されたポリシーを上回った。RoboLab-120では、RoMA-27Bは全体成功率39.3%、スコア53.0を達成し、DROIDで訓練されたポリシーとIsaac SimのRLモデルの双方を上回った。実世界では、狭いクリアランスへの挿入、直立スタッキング、複数段階のマニピュレーションを含む高精度タスク30試行において、76.7%の成功率を達成した。
-
-これらの結果は、VLMが環境のスケーリングを通じて物理世界をモデル化すると同時に、ゼロショットで行動できることを示しており、汎用ロボットポリシーに向けた直接的な道筋を提示する。
-# Summary (by gpt-5.6-luna)
-- VLMに実行可能なシミュレーション環境を大量に合成・学習させ、エージェント型世界モデルとロボットポリシーへ発展させるRoMAを提案。  
-5,000個の環境でポストトレーニングすることで、外部の知覚ツールやロボットデータを使わず、2Dグラウンディング・数値的推論・反復的フィードバックに基づく閉ループ動作計画を実現。  
-未知のシミュレータやハードウェア、実世界へのゼロショット転移を達成し、複数のベンチマークおよび高精度な実ロボットタスクで既存のRL・模倣学習ポリシーを上回った。</issue-body>
-<maintainer-comment-text><p>pj page:
-
-{% raw %}
-<a href="https://vlm-as-policy.github.io/RoMA/" target="_blank" rel="noopener noreferrer">https://vlm-as-policy.github.io/RoMA/</a>
-{% endraw %}
-
-</p><p>元ポスト: 
-
-{% raw %}
-
-<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
-     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/liuziwei7/status/2128494022822101171?a=mfEuhbeeZxcv3CKsiTI&s=46"></a></blockquote>'>
-  <div class="tweet-placeholder">Loading…</div>
-</div>
-{% endraw %}
-
-</p></maintainer-comment-text>
-</paper-entry>
-
-<paper-entry>
-<title>[Paper Note] OpenEmbed: A Family of Frontier Multimodal Embedding Models with Open Data, Code, and Weights, Yanqing Liu+, arXiv'26, 2026.12</title>
-<original-paper-blog-link>https://arxiv.org/abs/2612.02432</original-paper-blog-link>
-<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7315</repo-issue-link>
-<tags>ComputerVision, Embeddings, NLP, MultiModal, Author Thread-Post</tags>
-<repo-issue-date>2026-12-09</repo-issue-date>
-<issue-body># URL
-- https://arxiv.org/abs/2612.02432
-# Authors
-  - Yanqing Liu
-  - Letian Zhang
-  - Huaxiu Yao
-  - Zeyu Zheng
-  - Yuyin Zhou
-  - Cihang Xie
-# Abstract
-  - Industry labs offer leading multimodal embedding models only via proprietary APIs (e.g., Google, Amazon, ByteDance) or open weights (e.g., Alibaba, Tencent, NVIDIA), without releasing their full post-training data, recipes, and code. We present OpenEmbed, a family of 0.8B-9B multimodal embedding models with frontier-competitive performance and fully open post-training. Built on Qwen3.5 backbones over 122 datasets (51M curated query-target pairs), our two-stage recipe pairs contrastive learning with decoupled distillation. Across 2B-9B, OpenEmbed matches or approaches leading industry models on MMEB-V2, scoring 81.1 on its 36 image tasks (including a state-of-the-art 97.6 on grounding) and 82.4 on 24 visual-document tasks at 9B. OpenEmbed-2B exceeds the strongest prior fully open 2B model (VLM2Vec-V2) by 14 points on images and 11 on visual documents. OpenEmbed-9B also surpasses public benchmark results for Google, Amazon, and Voyage APIs on DOCCI and ViDoRe V3. Controlled ablations show that broader task coverage, lightweight vision adaptation, explicit page negatives, and decoupled distillation drive these gains. We release our data, code, and weights to support fully reproducible multimodal embedding research.
-# Translation (by gpt-5.6-luna)
-- 業界の研究所は、最先端のマルチモーダル埋め込みモデルを、Google、Amazon、ByteDanceのように独自API経由でのみ提供するか、Alibaba、Tencent、NVIDIAのようにオープンウェイトとしてのみ提供しており、ポストトレーニングに用いたデータ、レシピ、コードの完全な公開は行っていません。そこで本研究では、フロンティアモデルに匹敵する性能を持ち、ポストトレーニングを完全にオープン化した、0.8B～9B規模のマルチモーダル埋め込みモデル群OpenEmbedを提案します。
-
-OpenEmbedは、122のデータセット（厳選した5,100万件のクエリ・対象ペア）を用い、Qwen3.5をバックボーンとして構築されています。私たちの2段階レシピでは、対照学習と分離蒸留を組み合わせています。2B～9Bの各モデルにおいて、OpenEmbedはMMEB-V2で主要な業界モデルに匹敵、またはそれに迫る性能を達成しました。9Bモデルでは、36の画像タスクで81.1（グラウンディングで最先端の97.6を含む）、24の視覚文書タスクで82.4のスコアを獲得しています。OpenEmbed-2Bは、従来の完全オープンな2Bモデルとして最も強力なVLM2Vec-V2を、画像タスクで14ポイント、視覚文書タスクで11ポイント上回りました。さらにOpenEmbed-9Bは、DOCCIおよびViDoRe V3において、Google、Amazon、VoyageのAPIに関する公開ベンチマーク結果も上回っています。
-
-統制されたアブレーション実験により、より広範なタスク網羅性、軽量な視覚適応、明示的なページ負例、分離蒸留が、これらの性能向上をもたらす主要因であることを示しました。完全に再現可能なマルチモーダル埋め込み研究を支援するため、データ、コード、モデルウェイトを公開します。
-# Summary (by gpt-5.6-luna)
-- 122データセット・5,100万件のクエリ対象ペアを用い、Qwen3.5を基盤に対照学習と分離蒸留を組み合わせた、完全オープンなマルチモーダル埋め込みモデル群OpenEmbedを提案。  
-2B～9Bモデルで業界最先端モデルに匹敵する性能を達成し、9Bモデルは画像・視覚文書タスクで高性能を示したほか、2Bモデルは従来最強の完全オープンモデルを大幅に上回った。  
-広範なタスク網羅性、軽量な視覚適応、ページ負例、分離蒸留が性能向上に寄与し、データ・コード・モデルウェイトを完全公開。</issue-body>
-<maintainer-comment-text><p>pj page:
-
-{% raw %}
-<a href="https://ucsc-vlaa.github.io/OpenEmbed/" target="_blank" rel="noopener noreferrer">https://ucsc-vlaa.github.io/OpenEmbed/</a>
-{% endraw %}
-
-</p><p>元ポスト: 
-
-{% raw %}
-
-<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
-     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/yanqingliu83931/status/2128205745380643079?a=T0IBNiu_Xv1eK4E-5KE&s=46"></a></blockquote>'>
-  <div class="tweet-placeholder">Loading…</div>
-</div>
-{% endraw %}
-
-</p></maintainer-comment-text>
-</paper-entry>
-
-<paper-entry>
-<title>[Paper Note] Platonic Reasoning: Open-World Multimodal Reasoning Without Training on Paired Data, Randall Balestriero+, arXiv'26, 2026.11</title>
-<original-paper-blog-link>https://arxiv.org/abs/2611.41696</original-paper-blog-link>
-<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7314</repo-issue-link>
-<tags></tags>
-<repo-issue-date>2026-12-09</repo-issue-date>
-<issue-body># URL
-- https://arxiv.org/abs/2611.41696
-# Authors
-  - Randall Balestriero
-  - Yann LeCun
-# Abstract
-  - Science records the world in many modalities beyond language, from brain activity to physical simulations, and self-supervised encoders learn rich representations of them. Understanding what these encoders learn requires reasoning in language, but multimodal reasoning relies on large amounts of paired data that most modalities will never have. We introduce \emph{Platonic Reasoning}, which lets a language model reason about a modality without training any network on paired data. Platonic Reasoning needs four ingredients: a frozen encoder of the modality, the {\em anchor}, unpaired text about the modality, a generalist language model, and a few pairs. We prove that the anchor bounds how well any text encoder can align with it, and that every anchor admits a \emph{Platonic JEPA} that reaches this bound, trained on text alone with \emph{Platonic views}. \emph{Platonic View Search} (PVS) finds these views automatically: our 109M-parameter Platonic JEPA, trained on Wikipedia alone, aligns with DINOv2 better than language models of up to 284B parameters. One linear map aligns the anchor with the Platonic JEPA and enables retrieval from text. Two recipes turn this alignment into reasoning: a language model fine-tuned on text alone to decode Platonic JEPA embeddings, or in-context learning with no training. With only 10 pairs, Platonic Reasoning answers blind open questions about physical simulations far better than the latest open-weight vision--language models (VLMs), Qwen3.8 and Gemma~4, even when these VLMs are fine-tuned on the same pairs, and the gap grows when the anchor chooses which samples to label. Platonic Reasoning also leads on the dynamics of single runs and captions sleep EEG and simulations better than the best fine-tuned VLM, opening a path to reason in language about the modalities of science that will never be paired with text.
-# Translation (by gpt-5.6-luna)
-- 科学は、言語以外にも、脳活動から物理シミュレーションに至るまで、多様なモダリティで世界を記録しており、自己教師ありエンコーダはそれらの豊かな表現を学習する。これらのエンコーダが何を学習しているのかを理解するには、言語による推論が必要である。しかし、マルチモーダル推論には大量の対応データが依存しており、そのようなデータを得られないモダリティが大半を占める。そこで我々は、対応データ上でいかなるネットワークも学習することなく、言語モデルがあるモダリティについて推論できるようにする手法、\emph{Platonic Reasoning}を導入する。
-
-Platonic Reasoningには、4つの要素が必要である。すなわち、モダリティの凍結エンコーダである{\em アンカー}、そのモダリティに関する対応付けられていないテキスト、汎用言語モデル、そして少数の対応ペアである。我々は、アンカーが任意のテキストエンコーダがそれとどの程度うまくアラインできるかの上限を定めること、また、すべてのアンカーにはこの上限に到達する\emph{Platonic JEPA}が存在し、\emph{Platonic views}のみを用いてテキスト上で学習できることを証明する。\emph{Platonic View Search}（PVS）は、これらのビューを自動的に探索する。我々の109MパラメータのPlatonic JEPAは、Wikipediaのみで学習したにもかかわらず、最大284Bパラメータの言語モデルよりもDINOv2と良好にアラインする。
-
-1つの線形写像によってアンカーとPlatonic JEPAをアラインでき、テキストからの検索が可能になる。このアラインメントを推論へと変換する方法として、2つのレシピを提案する。1つは、Platonic JEPAの埋め込みをデコードするよう、テキストのみで言語モデルをファインチューニングする方法であり、もう1つは、学習を一切行わない文脈内学習である。わずか10組のペアを用いるだけで、Platonic Reasoningは物理シミュレーションに関する未知のオープンな質問に対し、最新のオープンウェイト視覚言語モデル（VLM）であるQwen3.8やGemma~4よりもはるかに優れた回答を生成する。これらのVLMを同じペアでファインチューニングした場合でさえ、この差は維持され、アンカーがラベル付けするサンプルを選択する場合には差がさらに拡大する。
-
-Platonic Reasoningは、単一実行のダイナミクスに関する課題でも優れた性能を示し、最高性能のファインチューニング済みVLMよりも良好に睡眠時EEGやシミュレーションのキャプションを生成する。これは、テキストと対応付けられることのない科学のモダリティについて、言語で推論する道を切り開くものである。
-# Summary (by gpt-5.6-luna)
-- 多様な科学モダリティの凍結エンコーダと未対応テキストを用い、対応データ上でネットワークを学習せずに言語モデルへ推論能力を付与するPlatonic Reasoningを提案。
-Platonic JEPAとPlatonic View Searchにより、テキストからモダリティ表現を学習し、少数の対応ペアによる線形アラインメントで検索と推論を可能にする。
-物理シミュレーションや睡眠時EEGにおいて、わずか10組の対応ペアで既存の大規模VLMを上回る回答・キャプション生成性能を達成。</issue-body>
-<maintainer-comment-text><p>元ポスト: 
-
-{% raw %}
-
-<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
-     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/askalphaxiv/status/2128363658900353306?a=hBODx2m5eRPUSuF8G_s&s=46"></a></blockquote>'>
-  <div class="tweet-placeholder">Loading…</div>
-</div>
-{% endraw %}
-
-</p></maintainer-comment-text>
-</paper-entry>
-
-<paper-entry>
-<title>[Paper Note] Quantization Everywhere with Rotated Fourier Surrogate, Tianyi Chen+, arXiv'26, 2026.11</title>
-<original-paper-blog-link>https://arxiv.org/abs/2612.00568</original-paper-blog-link>
-<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7313</repo-issue-link>
-<tags>Quantization</tags>
-<repo-issue-date>2026-12-09</repo-issue-date>
-<issue-body># URL
-- https://arxiv.org/abs/2612.00568
-# Authors
-  - Tianyi Chen
-  - Sihan Chen
-  - Xiaoyi Qu
-  - Dan Zhao
-  - Ruomei Yan
-  - Can Goksen
-  - Zhou Fang
-  - Jean-Pascal Billaud
-  - Maziar Sanjabi
-  - Jason Li
-  - Philippe Lacaille
-  - Zejun Huang
-  - Kunyu Cai
-  - Christina Huang
-  - Anil Ramakrishna
-  - Daqi Sun
-  - Mingfu Liang
-  - Kavosh Asadi
-  - Baekjin Kim
-  - Loki Chen
-  - Chongyang Bai
-  - Henry Ma
-  - Zaiwei Zhang
-  - Yanhui Guo
-  - Dian Yu
-  - Feng Qi
-  - Ankit Peshin
-  - Yufei Li
-  - Zhou Wang
-  - Zhe Xu
-  - Kevin Huang
-  - Brooke Bian
-  - Zhe Xu
-  - Jongwoo Ko
-  - Pashmina Cameron
-  - Luming Liang
-  - Yuzhen Huang
-  - Shike Mei
-  - Yavuz Yetim
-  - Liyuan Li
-  - Chao Li
-  - Gaoxiang Liu
-  - Sandeep Pandey
-  - Xi Liu
-  - Frank Shyu
-  - Luke Simon
-# Abstract
-  - Quantization is essential for efficient neural network deployment, whereas its optimization overwhelmingly relies on the Straight-Through Estimator (STE). However, STE discards the structure of the quantization operator by replacing its derivative with an identity mapping, resulting in a mismatch between the forward and backward passes that can fundamentally limit the achievable quality of quantized models. To address this limitation, we introduce Rotated Fourier Surrogate (RFS), a unified framework that extends STE with a principled gradient estimator. RFS analytically reflects the structure of quantization while remaining stable and computationally efficient. We further provide rigorous theoretical guarantees for RFS, demonstrating well-conditioned gradients and favorable optimization properties. Moreover, RFS is plug-and-play and incurs negligible computational overhead with our optimized kernel. We extensively evaluate RFS across diverse quantization paradigms, spanning integer and floating-point quantization, weight and activation quantization, as well as quantization-aware training, quantization-aware distillation, and post-training quantization. Our experiments cover a broad spectrum of architectures, including large language models, diffusion language models, vision transformers, and convolutional neural networks, as well as diverse applications including generative recommendation, image classification, pre-training, and reasoning post-training. Across these diverse settings, RFS consistently improves upon strong state-of-the-art quantization baselines, demonstrating its broad applicability across quantization paradigms, model architectures, and applications.
-# Translation (by gpt-5.6-luna)
-- 量子化はニューラルネットワークを効率的に展開するうえで不可欠である一方、その最適化は大きくStraight-Through Estimator（STE）に依存している。しかしSTEは、量子化演算子の導関数を恒等写像に置き換えることで、その構造を捨て去っており、順方向と逆方向の計算の間に不整合を生じさせる。この不整合は、量子化モデルが達成可能な品質を根本的に制限し得る。そこで本研究では、原理に基づく勾配推定器によってSTEを拡張する統一的なフレームワーク、Rotated Fourier Surrogate（RFS）を提案する。RFSは、安定性と計算効率を維持しながら、量子化の構造を解析的に反映する。さらに、RFSに対する厳密な理論的保証を示し、適切に条件付けられた勾配と、望ましい最適化特性を実証する。また、RFSはプラグアンドプレイで利用でき、最適化されたカーネルにより計算オーバーヘッドも無視できるほど小さい。整数量子化および浮動小数点量子化、重み量子化および活性化量子化、さらに量子化認識学習、量子化認識蒸留、学習後量子化にわたる多様な量子化方式を対象として、RFSを幅広く評価した。実験では、大規模言語モデル、拡散言語モデル、ビジョントランスフォーマー、畳み込みニューラルネットワークなど、多様なアーキテクチャに加え、生成型推薦、画像分類、事前学習、推論のための追加学習など、さまざまな応用を扱った。これらの多様な設定において、RFSは強力な最先端量子化ベースラインを一貫して上回り、量子化方式、モデルアーキテクチャ、応用分野を横断した幅広い適用可能性を示した。
-# Summary (by gpt-5.6-luna)
-- 量子化におけるSTEの順方向・逆方向の不整合を解消するため、量子化構造を反映した勾配推定器RFSを提案。  
-理論的保証と低い計算オーバーヘッドを備え、さまざまな量子化方式・モデル・応用に適用可能。  
-多様な設定で強力な量子化ベースラインを一貫して上回る性能を達成。</issue-body>
-<maintainer-comment-text><p>元ポスト: 
-
-{% raw %}
-
-<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
-     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/rosinality/status/2128235980939305064?a=B2whLrZiK8M1vzmjnxY&s=46"></a></blockquote>'>
-  <div class="tweet-placeholder">Loading…</div>
-</div>
-{% endraw %}
-
-</p></maintainer-comment-text>
 </paper-entry>
 
 </paper-list>
