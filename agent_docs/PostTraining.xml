@@ -1,5 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<paper-list last-updated="2026-12-23">
+<paper-list last-updated="2026-12-26">
+<paper-entry>
+<title>[Paper Note] Asynchronous RL Done Right: Balance the Nodes Before Bounding Staleness, Kazuki Fujii+, arXiv'26, 2026.12</title>
+<original-paper-blog-link>https://arxiv.org/abs/2612.39594</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7421</repo-issue-link>
+<tags>Analysis, NLP, LanguageModel, Infrastructure, ReinforcementLearning, PostTraining, read-later, Asynchronous</tags>
+<repo-issue-date>2026-12-25</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2612.39594
+# Authors
+  - Kazuki Fujii
+  - Hayate Iso
+  - Yueying Li
+  - Pavani Majety
+  - Pantea Zardoshti
+  - Zichao Yue
+  - Shreya Gupta
+  - Rahul Raman
+  - Akash Mehra
+  - Parth Mannan
+  - Terry Kong
+  - Jon Barker
+  - Vitaly Kurin
+  - Jorge Albericio Latorre
+  - Preyesh Dalmia
+  - Jonathan Raiman
+  - Saurabh Mishra
+  - Ashwath Aithal
+  - Mohammad Shoeybi
+  - Bita Darvish Rouhani
+# Abstract
+  - Disaggregated asynchronous RL (Async RL) assigns training and rollout to dedicated GPU nodes to reduce GPU idle time in LLM post-training. How stale data affects stability remains unclear. Prior work focuses on upper bounds such as maximum weight staleness ($W_{\max}$), but staleness depends on how the train:rollout node ratio balances trainer consumption and rollout generation. We formalize how the node ratio shifts execution between train-bound and rollout-bound regimes and determines step time and staleness via a steady-state queueing relation, validating this analysis across 59 reasoning RL runs (Qwen3-4B, Qwen3-30B-A3B) and multi-turn agentic RL. Once rollout regeneration no longer limits batch supply, relaxing $W_{\max}$ yields no throughput gain in either regime and increases staleness in the train-bound regime, while overly tight $W_{\max}$ settings discard completed rollouts. In reasoning RL, balancing the node ratio over a train-bound allocation improves steady-state update throughput by $1.80$--$2.15\times$, reduces 300-step wall-clock time by $1.70$--$2.11\times$, and accelerates time to target AIME accuracy by $1.47$--$2.24\times$ at comparable or higher final accuracy, with staleness near 2--3 on the rollout-bound side of the balance point. Across all 59 runs, all eight collapses occur under train-bound allocations above staleness 15. Sample-level loss maintains stability at higher staleness than token-level loss, and train--rollout log-probability mismatch normalized by each run's early-step mean anticipates all eight observed collapses before training reward declines. Multi-turn agentic RL exhibits the same bottleneck and queueing behavior, where higher in-flight concurrency raises empty-buffer staleness. We recommend balancing the node ratio first, then setting $W_{\max}$ as an upper bound on staleness.
+# Translation (by gpt-5.6-luna)
+- 分散型非同期RL（Async RL）では、LLMのポストトレーニングにおけるGPUのアイドル時間を削減するため、学習とロールアウトを専用のGPUノードに割り当てる。データの古さ（staleness）が安定性に及ぼす影響は、いまだ明らかではない。従来研究は最大重みの古さ（$W_{\max}$）のような上限値に焦点を当ててきたが、古さは、学習器によるデータ消費とロールアウト生成のバランスを決める学習ノード数とロールアウトノード数の比率に依存する。本研究では、ノード比率が実行を学習律速の状態とロールアウト律速の状態の間でどのように移行させ、定常状態の待ち行列関係を通じてステップ時間とデータの古さを決定するかを定式化する。この分析を、59件の推論RL実行（Qwen3-4B、Qwen3-30B-A3B）およびマルチターンのエージェント型RLで検証した。
+
+ロールアウトの再生成がバッチ供給のボトルネックでなくなると、$W_{\max}$を緩和しても、いずれの状態においてもスループットは向上せず、学習律速の状態ではデータの古さが増大する。一方、$W_{\max}$を過度に厳しく設定すると、完了済みのロールアウトが破棄される。推論RLでは、学習律速の割り当てからノード比率をバランス点に近づけることで、定常状態における更新スループットが$1.80$～$2.15\times$向上し、300ステップの実時間が$1.70$～$2.11\times$短縮され、AIMEの目標精度に到達するまでの時間が$1.47$～$2.24\times$短縮された。最終精度は同等以上であり、バランス点のロールアウト律速側では、データの古さはおよそ2～3であった。
+
+59件すべての実行において、8件の崩壊はすべて、データの古さが15を超える学習律速の割り当てで発生した。サンプルレベルの損失は、トークンレベルの損失よりも高いデータの古さにおいて安定性を維持した。また、各実行の初期ステップにおける平均値で正規化した、学習時とロールアウト時の対数確率の不一致は、学習報酬が低下する前に、観測された8件すべての崩壊を予測した。マルチターンのエージェント型RLでも同じボトルネックと待ち行列の挙動が見られ、処理中の同時実行数が増えるほど、空バッファに起因するデータの古さが増大した。
+
+まずノード比率を均衡させ、その後、$W_{\max}$をデータの古さに対する上限として設定することを推奨する。
+# Summary (by gpt-5.6-luna)
+- Async RLでは、学習ノードとロールアウトノードの比率が、学習律速・ロールアウト律速、ステップ時間、データの古さを決定する。  
+ロールアウトがボトルネックでない場合、$W_{\max}$の緩和はスループットを改善せず、学習律速では古さを増大させる。  
+ノード比率を均衡点に近づけることで、更新スループットと実行時間を大幅に改善し、最終精度を維持できる。  
+データの古さが15を超える学習律速の設定では崩壊が発生し、対数確率の不一致が崩壊を予測した。  
+まずノード比率を均衡させ、その後に$W_{\max}$を古さの上限として設定することを推奨。</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/okoge_kaz/status/2136122058555928754?2A=UHZViJ6wMR2FanBEU4A&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
 <paper-entry>
 <title>[Paper Note] Critical Batch Size for LLM Policy Optimization, Rachit Bansal+, arXiv'26, 2026.12</title>
 <original-paper-blog-link>https://arxiv.org/abs/2612.07110</original-paper-blog-link>
@@ -19479,6 +19537,38 @@ GPT-2型・BERT型モデルで既存のSOTAを上回り、WikiText103、LAMBADA�
 <br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/1969" target="_blank" rel="noopener noreferrer">verl: Volcano Engine Reinforcement Learning for LLMs, ByteDance Seed Team, 2025.04</a>
 <br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/2646" target="_blank" rel="noopener noreferrer">slime, THUDM & Zhihu, 2025.09</a>
 <br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/1949" target="_blank" rel="noopener noreferrer">ms-swiftによるMegatron-LMベースのQwen3のファインチューニング, Aratako, 2025.05</a>
+</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>Nibbling: Open-source post-training of Inkling 2 Small, baseLABS, 2026.12</title>
+<original-paper-blog-link>https://labs.baseten.co/articles/nibbling-open-source-post-training</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7431</repo-issue-link>
+<tags>NLP, LanguageModel, Blog, OpenWeight, PostTraining, RecurrentModels, Author Thread-Post</tags>
+<repo-issue-date>2026-12-26</repo-issue-date>
+<issue-body>https://labs.baseten.co/articles/nibbling-open-source-post-training</issue-body>
+<maintainer-comment-text><p>model:
+
+{% raw %}
+<a href="https://huggingface.co/baselabs/nibbling" target="_blank" rel="noopener noreferrer">https://huggingface.co/baselabs/nibbling</a>
+{% endraw %}
+
+<br>enviionments:
+
+{% raw %}
+<a href="https://huggingface.co/datasets/baselabs/nibbling-environments" target="_blank" rel="noopener noreferrer">https://huggingface.co/datasets/baselabs/nibbling-environments</a>
+{% endraw %}
+
+</p><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/baselabs/status/2132951518064378317?9W=GECFRoGi3M_el1bt85Y&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
 </p></maintainer-comment-text>
 </paper-entry>
 

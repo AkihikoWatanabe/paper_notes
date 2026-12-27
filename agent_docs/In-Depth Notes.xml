@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<paper-list last-updated="2026-03-19">
+<paper-list last-updated="2026-12-26">
 <paper-entry>
 <title>[Paper Note] Hunyuan-MT Technical Report, Mao Zheng+, arXiv'25, 2025.09</title>
 <original-paper-blog-link>https://arxiv.org/abs/2509.05209</original-paper-blog-link>
@@ -394,6 +394,29 @@ Avinesh P.V.S, Christian M. Meyer
 # Summary (by gpt-4o-mini)
 - ユーザーフィードバックを活用した抽出的マルチドキュメント要約システムを提案。インタラクティブにフィードバックを取得し、ILPフレームワークを用いて要約の質を向上。最小限の反復で高品質な要約を生成し、シミュレーション実験で効果を分析。</issue-body>
 <maintainer-comment-text><p># 一言で言うと<br><br>ユーザとインタラクションしながら重要なコンセプトを決め、そのコンセプトが含まれるようにILPな手法で要約を生成するPDS手法。Interactive Personalized Summarizationと似ている（似ているが引用していない、引用した方がよいのでは）。<br><br><br><br># 手法<br><br>要約モデルは既存のMDS手法を採用。Concept-based ILP Summarization<br><br><br><br>フィードバックをユーザからもらう際は、要約を生成し、それをユーザに提示。提示した要約から重要なコンセプトをユーザに選択してもらう形式（ユーザが重要と判断したコンセプトには定数重みが与えられる）。<br><br>ユーザに対して、τ回フィードバックをもらうまでは、フィードバックをもらっていないコンセプトの重要度が高くなるようにし、フィードバックをもらったコンセプトの重要度が低くなるように目的関数を調整する。これにより、まだフィードバックを受けていないコンセプトが多く含まれる要約が生成されるため、これをユーザに提示することでユーザのフィードバックを得る。τ回を超えたら、ユーザのフィードバックから決まったweightが最大となるように目的関数を修正する。<br><br><br><br>ユーザからコンセプトのフィードバックを受ける際は、効率的にフィードバックを受けられると良い（最小のインタラクションで）。そこで、Active Learningを導入する。コンセプトの重要度の不確実性をSVMで判定し、不確実性が高いコンセプトを優先的に含むように目的関数を修正する手法（AL）、SVMで重要度が高いと推定されたコンセプトを優先的に要約に含むように目的関数を修正する手法（AL+）を提案している。<br><br><br><br># 評価<br><br>oracle-based approachというものを使っている。要は、要約をシステムが提示しリファレンスと被っているコンセプトはユーザから重要だとフィードバックがあったコンセプトだとみなすというもの。<br><br>評価結果を見ると、ベースラインのMDSと比べてupper bound近くまでROUGEスコアが上がっている。フィードバックをもらうためのイテレーションは最大で１０回に絞っている模様（これ以上ユーザとインタラクションするのは非現実的）。<br><br><br><br>実際にユーザがシステムを使用する場合のコンテキストに沿った評価になっていないと思う。<br><br>この評価で示せているのは、ReferenceSummary中に含まれる単語にバイアスをかけて要約を生成していくと、ReferenceSummaryと同様な要約が最終的に作れます、ということと、このときPool-basedなActiveLearningを使うと、より少ないインタラクションでこれが実現できますということ。<br><br>これを示すのは別に良いと思うのだが、feedbackをReferenceSummaryから与えるのは少し現実から離れすぎている気が。たとえばユーザが新しいことを学ぶときは、ある時は一つのことを深堀し、そこからさらに浅いところに戻って別のところを深堀するみたいなプロセスをする気がするが、この深堀フェーズなどはReferenceSummaryからのフィードバックからでは再現できないのでは。<br><br><br><br># 所感<br><br>評価が甘いと感じる。十分なサイズのサンプルを得るのは厳しいからorable-based approachとりましたと書いてあるが、なんらかの人手評価もあったほうが良いと思う。<br><br><br><br>ユーザに数百単語ものフィードバックをもらうというのはあまり現時的ではない気が。<br><br><br><br>oracle-based approachでユーザのフィードバックをシミュレーションしているが、oracleの要約は、人がそのドキュメントクラスタの内容を完璧に理解した上で要約しているものなので、これを評価に使うのも実際のコンテキストと違うと思う。実際にユーザがシステムを使うときは、ドキュメントクラスタの内容なんてなんも知らないわけで、そのユーザからもらえるフィードバックをoracle-based approachでシミュレーションするのは無理がある。仮に、ドキュメントクラスタの内容を完璧に理解しているユーザのフィードバックをシミュレーションするというのなら、わかる。が、そういうユーザのために要約作って提示したいわけではないはず。</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>Introducing Skydive, OpenAI, 2026.12</title>
+<original-paper-blog-link>https://openai.com/ja-JP/index/meet-skydive/</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7426</repo-issue-link>
+<tags>NLP, LanguageModel, AIAgents, ChatGPT, Post, ComputerUse, Selected Papers/Blogs, VisionLanguageModel, In-Depth Notes, Reading Reflections, Author Thread-Post</tags>
+<repo-issue-date>2026-12-26</repo-issue-date>
+<issue-body>blog:https://openai.com/ja-JP/index/meet-skydive/
+post:https://x.com/openai/status/2132557293476823050?R5=B_aj6p4sQhI52Jazf2k&s=46
+
+元ポスト: https://x.com/gabriberton/status/2132953542323515866?Yg=6NbkvquypErdUcbBwY0&s=46</issue-body>
+<maintainer-comment-text><p>OpenAIによるChatGPTに統合された自身のPCに対するComputer Useシステム（≠仮想環境）で、Macの最新のChatGPTアプリ上で、特定地域以外のProユーザと、すべての地域のBusiness Premiumユーザにロールアウトされるとのこと。</p><p>Computer Useがお手軽に使えるようになってくるとまたしてもいよいよ世界が変わるなという感がある。が、そもそもclaude氏にきいただけだが、ChatGPT Workの時点で自身のコンピュータを操作する機能は存在していたようで、ブログ中過去よりも10倍速い、というのはおそらくこちらとの比較だろうか。</p><p>Skydiveのライブ配信でのデモのインパクトがすさまじい:<br>
+
+{% raw %}
+<a href="https://m.youtube.com/watch?v=suIHOhNhgao" target="_blank" rel="noopener noreferrer">https://m.youtube.com/watch?v=suIHOhNhgao</a>
+{% endraw %}
+
+<br><br>これまでのComputer Useと比べてどんな価値があるの？と言われると、（Computer Useをめちゃめちゃwatchしてきたわけではないが）おそらく、圧倒的なスピードと賢さだろあなぁ、と思うなどした。</p><p>本リポジトリで最初にComputer Useタグが付与されたissueは下記のMind2Webで、Mind2Webは2023年6月頃に提案された汎用Webブラウザ向けエージェントのためのベンチマークであり、<br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/783" target="_blank" rel="noopener noreferrer">[Paper Note] Mind2Web: Towards a Generalist Agent for the Web, Xiang Deng+, arXiv'23, 2023.06</a>
+<br><br>少しここからざっくりとComputer Useの研究の時系列を辿ってみよう。（本当にざっくりとしか辿れていないが...)<br><br>まず、Mind2WebのRelated Workでのエージェントで最も古いものを見ると<br><br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/7427" target="_blank" rel="noopener noreferrer">[Paper Note] World of Bits: An Open-Domain Platform for Web-Based Agents, Shi+, ICML'17</a>
+<br><br>となる。（この分野にあまり詳しくないので誤りかもしれないが、Related Workをたどる限り）World of Bitsは視覚情報から、マウス・キーボード操作を通じてComputer Useを実施する（ためのスケーラブルな学習環境としてwebを活用し、データセットを実際に構築し、RLを用いてNeural Networkを学習するレシピを含む実践的な枠組みを提案）という文脈において、先駆け的研究の一つと考えられ、World of Bitsから換算すると約10年程度で消費者が実践的に利用できるレベルのプロダクトがローンチされたことになる。<br><br>また、World of Bits上で関連が深い研究として挙げられているものは下記であり、テキストの指示書を実行可能なアクションの系列に(RLを通じて学習事例なしで）Mappingする:<br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/7428" target="_blank" rel="noopener noreferrer">[Paper Note] Reinforcement Learning for Mapping Instructions to Actions, Branavan+, ACL-IJCNLP'09, 2009.08</a>
+<br><br>また、スクリーン上のGUIをキーボード、マウスで操作する枠組みとしては以下でも提案されている:<br>- <a href="https://github.com/AkihikoWatanabe/paper_notes/issues/7429" target="_blank" rel="noopener noreferrer">[Paper Note] A Visual Medium for Programmatic Control of Interactive Applications, Zettlemoyer+, CHI'99, 1999</a>
+<br><br>つまり、<br>- Computer Useのモダンな枠組みが提案されたのが2017年<br>- テキストの指示からUIを操作するアクションをマッピングする手法が提案されたのが2009年<br>- そもそもGUIの情報を認識してマウスキーボードで操作する構想が提案されたのが1999年<br><br>という時系列にざっくり整理でき、Computer Useの構想が提案されてから実用化まで、およそ28年ということになる。</p></maintainer-comment-text>
 </paper-entry>
 
 <paper-entry>
