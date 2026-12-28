@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<paper-list last-updated="2026-12-18">
+<paper-list last-updated="2026-12-27">
 <paper-entry>
 <title>[Paper Note] Coarse Semantic Blocks for Efficient Training-Free Sparse Attention, Sosuke Kobayashi+, ICLR'27, 2026.11</title>
 <original-paper-blog-link>https://arxiv.org/abs/2611.04313</original-paper-blog-link>
@@ -28,6 +28,49 @@ NVIDIA H200上で、512Kトークン時にプリフィル2.3～2.4倍、デコ�
 
 <div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
      data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/sosk_sosk/status/2133851741028573289?a=y-QZmQSCVFec-H7rek4&s=46"></a></blockquote>'>
+  <div class="tweet-placeholder">Loading…</div>
+</div>
+{% endraw %}
+
+</p></maintainer-comment-text>
+</paper-entry>
+
+<paper-entry>
+<title>[Paper Note] GroupIndex: Accelerating Sparse Attention via Learned Cross-Query Indexing, Hong Liu+, arXiv'26, 2026.12</title>
+<original-paper-blog-link>https://arxiv.org/abs/2612.37542</original-paper-blog-link>
+<repo-issue-link>https://github.com/AkihikoWatanabe/paper_notes/issues/7491</repo-issue-link>
+<tags>EfficiencyImprovement, SparseAttention</tags>
+<repo-issue-date>2026-12-27</repo-issue-date>
+<issue-body># URL
+- https://arxiv.org/abs/2612.37542
+# Authors
+  - Hong Liu
+  - Junhan Shi
+  - Lin Niu
+  - Yi Su
+  - Yuan Cheng
+  - Guanghua Yu
+  - Jianchen Zhu
+# Abstract
+  - DeepSeek Sparse Attention (DSA) attends to only a few keys per query, but its indexer still scans the entire prefix for every query. This scan can dominate long-context prefill. Reusing selections across layers or activating fewer indexer heads offers speedups bounded by the number of layers or heads, respectively. Filtering key blocks trades summary resolution for recall. Sharing a scan across neighboring queries has no such fixed architectural limit: the group size can vary with query similarity and context length. Yet existing methods average queries within each group and lose accuracy as groups grow. We show that this limitation stems from representation rather than capacity. A shared scan must retain every key selected by any group member. This calls for capturing the maximum relevance of each key across queries, whereas averaging queries dilutes the signal from individual members. We introduce GroupIndex, which trains a Surrogate Indexer to recover the union of the native indexer's per-query selections. The surrogate jointly learns head-wise query aggregation and scoring projections. Training runs offline on activations and selection labels cached once, without loading the backbone. A hardware-aware procedure selects the group width and candidate budget separately for each layer. At inference, the surrogate scans the prefix once per group to propose a shared candidate set. The native indexer then makes each query's final selection from this set. On DeepSeek-V4-Flash, GroupIndex matches the full-scan indexer's accuracy on LongBench-v2, LongMemEval, and RULER across context lengths from 64K to 1M tokens. At 1M tokens, GroupIndex speeds up the indexer by up to $15.7\times$ and end-to-end prefill by up to $1.92\times$.
+# Translation (by gpt-5.6-luna)
+- DeepSeek Sparse Attention（DSA）は、各クエリに対してごく少数のキーにのみ注意を向けるが、そのインデクサは依然として各クエリごとにプレフィックス全体を走査する。この走査が、長文脈のプリフィル処理における主要なボトルネックとなり得る。層間で選択結果を再利用したり、インデクサのヘッド数を減らしたりすることで高速化できるが、その効果はそれぞれ層数またはヘッド数によって上限が決まる。キー・ブロックのフィルタリングでは、要約の解像度と再現率の間にトレードオフが生じる。近接するクエリ間で走査を共有する方法には、このような固定的なアーキテクチャ上の制約はない。クエリの類似度やコンテキスト長に応じて、グループサイズを柔軟に変更できるためである。しかし、既存手法は各グループ内のクエリを平均するため、グループが大きくなるほど精度が低下する。
+
+本研究では、この制約がモデルの容量ではなく表現に起因することを示す。共有走査では、グループメンバーのいずれかが選択したすべてのキーを保持しなければならない。そのため、各キーについてクエリ間の最大関連度を捉える必要があるが、クエリを平均すると個々のメンバーからの信号が希釈されてしまう。そこで、ネイティブ・インデクサによるクエリごとの選択結果の和集合を再現するサロゲート・インデクサを学習する手法、GroupIndexを導入する。サロゲートは、ヘッドごとのクエリ集約とスコアリング射影を共同で学習する。学習は、あらかじめ一度だけキャッシュした活性値と選択ラベルを用いてオフラインで実行され、バックボーンモデルを読み込む必要がない。ハードウェアを考慮した手順により、グループ幅と候補数を層ごとに個別に選択する。
+
+推論時には、サロゲートがグループごとにプレフィックスを一度だけ走査し、共有候補集合を提案する。その後、ネイティブ・インデクサがこの集合から各クエリの最終的な選択を行う。DeepSeek-V4-Flashにおいて、GroupIndexは、64Kトークンから1Mトークンまでのコンテキスト長にわたり、LongBench-v2、LongMemEval、RULERで、全走査インデクサと同等の精度を達成した。1Mトークン時には、GroupIndexによりインデクサを最大15.7倍、エンドツーエンドのプリフィル処理を最大1.92倍高速化できる。
+# Summary (by gpt-5.6-luna)
+- DSAのインデクサは各クエリでプレフィックス全体を走査するため、長文脈のプリフィル処理がボトルネックとなる。
+近接クエリ間で走査を共有する既存手法は、クエリ平均による信号希釈により、グループが大きいほど精度が低下する。
+そこで、クエリごとの選択結果の和集合を再現するサロゲート・インデクサGroupIndexを学習し、グループ単位で共有候補を生成する。
+推論時はプレフィックスを一度だけ走査した後、ネイティブ・インデクサが各クエリの最終選択を行う。
+DeepSeek-V4-Flashにおいて、1Mトークンまで全走査インデクサと同等の精度を維持しつつ、インデクサを最大15.7倍、プリフィル処理を最大1.92倍高速化。</issue-body>
+<maintainer-comment-text><p>元ポスト: 
+
+{% raw %}
+
+<div class="tweet-embed" style="min-height:400px; max-width:550px; margin:1em auto;" 
+     data-embed='<blockquote class="twitter-tweet"><a href="https://twitter.com/rosinality/status/2135695082418561077?Yg=3kYMr3pfgznkVFvhsOI&s=46"></a></blockquote>'>
   <div class="tweet-placeholder">Loading…</div>
 </div>
 {% endraw %}
